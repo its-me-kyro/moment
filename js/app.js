@@ -1,5 +1,5 @@
 /**
- * Moment v1.3.0
+ * Moment v1.4.0
  * Clean clock · countdown · message
  * Contact: hi.kyro@tuta.io · github.com/its-me-kyro
  */
@@ -552,6 +552,7 @@ function initSettingsUI({ onThemeChange, onTimezoneChange, onFontChange } = {}) 
   initThemeToggle();
   initFullscreen();
   initCursorGlow();
+  initMusicAndGifs();
 
   function openPanel() {
     panel.classList.add('open');
@@ -1501,3 +1502,304 @@ function initStopwatch() {
   setRunning(false);
   render(true);
 }
+
+
+// ---------- Ambient music (YouTube) + GIF presets ----------
+
+const MUSIC_TRACKS = [
+  { id: '9kzE8isXlQY', title: 'Featured track', tag: 'track' },
+  { id: 'jfKfPfyJRdk', title: 'Lofi Girl — study radio', tag: 'live' },
+  { id: '5qap5aO4i9A', title: 'Lofi Girl — classic stream', tag: 'live' },
+  { id: 'blAFxjhg62k', title: 'Coffee Shop Radio 24/7', tag: 'live' },
+  { id: 'lTRiuFIWV54', title: '1 A.M Study Session', tag: 'mix' },
+  { id: 'BTYAsjAVa3I', title: '3 A.M Study Session', tag: 'mix' },
+  { id: 'Z_8f5IWuTFg', title: '5 A.M Study Session', tag: 'mix' },
+  { id: 'nx32Ue0AAA0', title: 'Rainy night — deep focus', tag: 'mix' },
+  { id: 'CFGLoQIhmow', title: 'Lofi mix Part 1', tag: 'mix' },
+  { id: '8b3fqIBrNW0', title: 'Lofi mix Part 2', tag: 'mix' },
+  { id: 'S-4hwfyK-XQ', title: 'Winter lofi mix', tag: 'mix' },
+  { id: '53gNFOqDFcE', title: 'Pomodoro study with me', tag: 'mix' },
+  { id: 'W5FI97ovWog', title: 'Essay due tomorrow focus', tag: 'mix' },
+  { id: 'VDtjKuS2R3E', title: '1 P.M calm piano', tag: 'mix' },
+  { id: 'wAPCSnAhhC8', title: '2 A.M Study Session', tag: 'mix' },
+  { id: 'DWcJFNfaf6c', title: 'Jazz lofi radio vibes', tag: 'mix' },
+  { id: '7NOSDKbWYgw', title: 'Chillhop essentials mix', tag: 'mix' },
+  { id: 'n61ULEU7CO0', title: 'Synthwave / retrowave chill', tag: 'mix' },
+];
+
+const GIF_PRESETS = [
+  { name: 'Cute wallpaper', url: 'https://media1.tenor.com/m/GTzbJen5xcoAAAAC/cute-wallpaper.gif' },
+  { name: 'Cozy room', url: 'https://media.giphy.com/media/VFHa3Kg39gFLVbinN1/giphy.gif' },
+  { name: 'Retro lofi', url: 'https://media.giphy.com/media/xQ7NKUKR2qg0jQ5uwC/giphy.gif' },
+  { name: 'Pixel desk', url: 'https://media.giphy.com/media/iiJ870TcI3PZKxatzS/giphy.gif' },
+  { name: 'Rain pixels', url: 'https://media.giphy.com/media/l0ExehcWfCAs94fQY/giphy.gif' },
+  { name: 'Seattle rain', url: 'https://media.giphy.com/media/3og0IAI06KhBYrGuNa/giphy.gif' },
+  { name: 'Night market', url: 'https://media.giphy.com/media/fDtgWFduvcf5ux1cIM/giphy.gif' },
+  { name: 'Pixel dream', url: 'https://media.giphy.com/media/4FUzfVSFSYHDwhxRXx/giphy.gif' },
+  { name: 'Green mood', url: 'https://media.giphy.com/media/l0HlRBPCHqf9fUgwM/giphy.gif' },
+  { name: 'Rain character', url: 'https://media.giphy.com/media/3o85xHQ3c9NL7lHbqM/giphy.gif' },
+  { name: 'City night', url: 'https://media.giphy.com/media/xT9IgG50Kv1J3Xypo4/giphy.gif' },
+  { name: 'Aesthetic loop', url: 'https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif' },
+  { name: 'Soft pixels', url: 'https://media.giphy.com/media/l0MYGb1LuZFDUB6Vi/giphy.gif' },
+  { name: 'Vapor room', url: 'https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif' },
+  { name: 'Study glow', url: 'https://media.giphy.com/media/xUA7aN1MTCX0HmW7sQ/giphy.gif' },
+  { name: 'Window rain', url: 'https://media1.tenor.com/m/YQRkj4q0k_cAAAAC/rain-window.gif' },
+];
+
+let ytPlayer = null;
+let ytReady = false;
+let currentTrackId = null;
+let musicVolume = 50;
+
+function loadYouTubeAPI() {
+  if (window.YT && window.YT.Player) return Promise.resolve();
+  return new Promise((resolve) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prev === 'function') prev();
+      resolve();
+    };
+    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+    // if API already loading
+    if (window.YT && window.YT.Player) resolve();
+  });
+}
+
+function ensureYtPlayer() {
+  return loadYouTubeAPI().then(() => new Promise((resolve) => {
+    if (ytPlayer && ytReady) {
+      resolve(ytPlayer);
+      return;
+    }
+    let host = document.getElementById('yt-player-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'yt-player-host';
+      host.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(host);
+    }
+    const mount = document.createElement('div');
+    mount.id = 'yt-player-mount';
+    host.innerHTML = '';
+    host.appendChild(mount);
+    ytPlayer = new YT.Player('yt-player-mount', {
+      height: '0',
+      width: '0',
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
+        modestbranding: 1,
+        rel: 0,
+        playsinline: 1,
+        origin: location.origin || undefined,
+      },
+      events: {
+        onReady: (e) => {
+          ytReady = true;
+          try { e.target.setVolume(musicVolume); } catch (_) {}
+          resolve(ytPlayer);
+        },
+        onError: () => {
+          const status = document.getElementById('music-status');
+          if (status) status.textContent = 'Could not play — check connection or try another track.';
+        },
+      },
+    });
+  }));
+}
+
+function playTrack(videoId, title) {
+  const status = document.getElementById('music-status');
+  const nowPlaying = document.getElementById('music-now');
+  if (status) status.textContent = 'Loading… (needs internet)';
+  ensureYtPlayer().then((player) => {
+    currentTrackId = videoId;
+    player.setVolume(musicVolume);
+    player.loadVideoById(videoId);
+    player.playVideo();
+    if (nowPlaying) nowPlaying.textContent = title || videoId;
+    if (status) status.textContent = 'Playing · internet required';
+    document.querySelectorAll('.music-track-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.id === videoId);
+    });
+    saveSettings({ musicTrackId: videoId, musicTrackTitle: title || '' });
+  }).catch(() => {
+    if (status) status.textContent = 'YouTube unavailable — connect to the internet.';
+  });
+}
+
+function stopMusic() {
+  try {
+    if (ytPlayer && ytReady) {
+      ytPlayer.stopVideo();
+    }
+  } catch (_) {}
+  currentTrackId = null;
+  const status = document.getElementById('music-status');
+  const nowPlaying = document.getElementById('music-now');
+  if (status) status.textContent = 'Stopped';
+  if (nowPlaying) nowPlaying.textContent = 'Nothing playing';
+  document.querySelectorAll('.music-track-btn').forEach((b) => b.classList.remove('active'));
+  saveSettings({ musicTrackId: null });
+}
+
+function setMusicVolume(v) {
+  musicVolume = Math.max(0, Math.min(100, Number(v) || 0));
+  try {
+    if (ytPlayer && ytReady) ytPlayer.setVolume(musicVolume);
+  } catch (_) {}
+  const label = document.getElementById('music-vol-value');
+  if (label) label.textContent = musicVolume + '%';
+  saveSettings({ musicVolume });
+}
+
+function applyGifPreset(url) {
+  if (!url) return;
+  applyCustomBackground(url);
+  saveSettings({ customBgUrl: url, customBgData: null, theme: 'custom' });
+  setBodyTheme('custom');
+  document.querySelectorAll('.theme-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.theme === 'custom');
+  });
+  const section = document.getElementById('custom-bg-section');
+  if (section) section.style.display = 'block';
+  const urlInput = document.getElementById('custom-bg-url');
+  if (urlInput) urlInput.value = url;
+  document.querySelectorAll('.gif-preset-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.url === url);
+  });
+}
+
+function initMusicAndGifs() {
+  const settings = getStoredSettings();
+  musicVolume = Number(settings.musicVolume ?? 50);
+
+  // Music button in nav
+  const navRight = document.querySelector('.nav-right');
+  if (navRight && !document.getElementById('music-btn')) {
+    const btn = document.createElement('button');
+    btn.id = 'music-btn';
+    btn.className = 'icon-btn';
+    btn.title = 'Music';
+    btn.setAttribute('aria-label', 'Music player');
+    btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+    const settingsBtn = document.getElementById('settings-btn');
+    if (settingsBtn) navRight.insertBefore(btn, settingsBtn);
+    else navRight.appendChild(btn);
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const panel = document.getElementById('music-panel');
+      panel?.classList.toggle('open');
+      panel?.setAttribute('aria-hidden', panel.classList.contains('open') ? 'false' : 'true');
+    });
+  }
+
+  // Music panel
+  if (!document.getElementById('music-panel')) {
+    const panel = document.createElement('aside');
+    panel.id = 'music-panel';
+    panel.className = 'music-panel';
+    panel.setAttribute('aria-hidden', 'true');
+    const lives = MUSIC_TRACKS.filter((t) => t.tag === 'live');
+    const mixes = MUSIC_TRACKS.filter((t) => t.tag !== 'live');
+    panel.innerHTML = `
+      <div class="music-header">
+        <h2>Music</h2>
+        <button type="button" class="icon-btn" id="music-close" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="music-note">Needs an active internet connection to stream from YouTube.</p>
+      <p class="music-now-wrap"><span class="music-label">Now</span> <span id="music-now">Nothing playing</span></p>
+      <p id="music-status" class="music-status">Idle</p>
+      <div class="music-vol-row">
+        <label for="music-vol">Volume</label>
+        <input type="range" id="music-vol" min="0" max="100" value="${musicVolume}" />
+        <output id="music-vol-value">${musicVolume}%</output>
+      </div>
+      <div class="music-actions">
+        <button type="button" class="sw-btn" id="music-stop">Stop</button>
+      </div>
+      <h3 class="music-group-title">Live stations</h3>
+      <div class="music-track-list" id="music-lives"></div>
+      <h3 class="music-group-title">Tracks & mixes</h3>
+      <div class="music-track-list" id="music-mixes"></div>
+    `;
+    document.getElementById('app')?.appendChild(panel);
+
+    const livesEl = panel.querySelector('#music-lives');
+    const mixesEl = panel.querySelector('#music-mixes');
+    lives.forEach((t) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'music-track-btn';
+      b.dataset.id = t.id;
+      b.innerHTML = `<span class="music-tag live">LIVE</span><span>${t.title}</span>`;
+      b.addEventListener('click', (e) => { e.stopPropagation(); playTrack(t.id, t.title); });
+      livesEl.appendChild(b);
+    });
+    mixes.forEach((t) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'music-track-btn';
+      b.dataset.id = t.id;
+      b.innerHTML = `<span class="music-tag">${t.tag}</span><span>${t.title}</span>`;
+      b.addEventListener('click', (e) => { e.stopPropagation(); playTrack(t.id, t.title); });
+      mixesEl.appendChild(b);
+    });
+
+    panel.querySelector('#music-close')?.addEventListener('click', () => {
+      panel.classList.remove('open');
+      panel.setAttribute('aria-hidden', 'true');
+    });
+    panel.querySelector('#music-stop')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stopMusic();
+    });
+    panel.querySelector('#music-vol')?.addEventListener('input', (e) => {
+      setMusicVolume(e.target.value);
+    });
+    panel.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  // GIF presets in custom bg section
+  const customSection = document.getElementById('custom-bg-section');
+  if (customSection && !document.getElementById('gif-presets')) {
+    const wrap = document.createElement('div');
+    wrap.id = 'gif-presets';
+    wrap.className = 'gif-presets';
+    wrap.innerHTML = `<p class="hint" style="margin:0.6rem 0 0.35rem;">Chill GIF presets <span style="opacity:0.75">(needs internet)</span></p>`;
+    const grid = document.createElement('div');
+    grid.className = 'gif-preset-grid';
+    GIF_PRESETS.forEach((g) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gif-preset-btn';
+      b.dataset.url = g.url;
+      b.title = g.name;
+      b.innerHTML = `<img src="${g.url}" alt="${g.name}" loading="lazy" /><span>${g.name}</span>`;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyGifPreset(g.url);
+      });
+      grid.appendChild(b);
+    });
+    wrap.appendChild(grid);
+    const clearBtn = document.getElementById('clear-custom-bg');
+    if (clearBtn) customSection.insertBefore(wrap, clearBtn);
+    else customSection.appendChild(wrap);
+  }
+
+  // Restore last track UI only (don't autoplay)
+  if (settings.musicTrackTitle) {
+    const now = document.getElementById('music-now');
+    if (now) now.textContent = settings.musicTrackTitle + ' (stopped)';
+  }
+}
+

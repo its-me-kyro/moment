@@ -1693,3 +1693,196 @@ body.flip-mode .countdown-display .value.is-flipping {
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+
+/* ===== Music panel ===== */
+#yt-player-host {
+  position: fixed;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+.music-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(360px, 100%);
+  height: 100%;
+  z-index: 45;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(20px);
+  transform: translateX(105%);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+  padding: 1rem 1.1rem 2rem;
+  color: var(--text);
+}
+.music-panel.open {
+  transform: translateX(0);
+}
+.music-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.music-header h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.music-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-bottom: 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-secondary));
+}
+.music-now-wrap {
+  font-size: 0.88rem;
+  margin-bottom: 0.25rem;
+}
+.music-label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 0.35rem;
+}
+.music-status {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 0.85rem;
+}
+.music-vol-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+}
+.music-vol-row input[type="range"] {
+  flex: 1;
+}
+.music-actions {
+  margin-bottom: 1rem;
+}
+.music-group-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 0.85rem 0 0.45rem;
+}
+.music-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.music-track-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s, border-color 0.2s;
+}
+.music-track-btn:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-secondary));
+}
+.music-track-btn.active {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg-secondary));
+}
+.music-tag {
+  flex-shrink: 0;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-muted) 25%, transparent);
+  color: var(--text-muted);
+}
+.music-tag.live {
+  background: color-mix(in srgb, #ef4444 35%, transparent);
+  color: #fecaca;
+}
+body.theme-light .music-tag.live,
+body.theme-paper .music-tag.live {
+  color: #b91c1c;
+}
+body.zen-mode .music-panel {
+  display: none !important;
+}
+
+/* GIF presets */
+.gif-presets {
+  margin-top: 0.35rem;
+}
+.gif-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+.gif-preset-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+}
+.gif-preset-btn img {
+  width: 100%;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #111;
+}
+.gif-preset-btn span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+.gif-preset-btn:hover {
+  transform: translateY(-2px);
+  color: var(--text);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.gif-preset-btn.active {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .music-panel {
+    width: 100%;
+  }
+  .gif-preset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

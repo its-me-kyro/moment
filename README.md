@@ -4,7 +4,7 @@
 
 ### Clean digital clock · countdown · stopwatch · message display
 
-[![Version](https://img.shields.io/badge/version-1.3.0-6c8cff?style=for-the-badge&logo=vercel&logoColor=white)](./)
+[![Version](https://img.shields.io/badge/version-1.4.0-6c8cff?style=for-the-badge&logo=vercel&logoColor=white)](./)
 [![License](https://img.shields.io/badge/license-ARR-ef4444?style=for-the-badge&logo=github&logoColor=white)](legal/license.html)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -43,6 +43,8 @@
 | ⛶ **Fullscreen** | One-tap fullscreen (desktop & mobile) + exit control |
 | ☀️ **Quick theme** | Sun / moon toggle between light and dark |
 | 💾 **Persistent** | Everything saved in `localStorage` |
+| 🎵 **Music** | YouTube lofi tracks & 24/7 live stations (needs internet) + volume |
+| 🖼️ **GIF presets** | Built-in chill / pixel backgrounds for Custom theme |
 
 ---
 
@@ -138,6 +140,6 @@ Copyright © 2025–2026 **its-me-kyro**. All rights reserved.
 
 **Made for focus screens, streams, and clean desktops.**
 
-`v1.3.0`
+`v1.4.0`
 
 </div>
